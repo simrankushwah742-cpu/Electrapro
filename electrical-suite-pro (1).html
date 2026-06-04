@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ElectraPro — Electrical Engineering Suite</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0f14;
+  --surface: #131920;
+  --surface2: #1a2332;
+  --surface3: #1f2d3d;
+  --border: #2a3a4a;
+  --border2: #344556;
+  --accent: #f5a623;
+  --accent2: #e8601a;
+  --green: #2ecc71;
+  --red: #e74c3c;
+  --blue: #3498db;
+  --cyan: #00d2ff;
+  --purple: #9b59b6;
+  --text: #dce8f0;
+  --muted: #7a9ab0;
+  --muted2: #4a6a80;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'JetBrains Mono',monospace;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* GRID BACKGROUND */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(245,166,35,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(245,166,35,0.03) 1px,transparent 1px);
+  background-size:40px 40px;pointer-events:none;z-index:0;
+}
+
+/* HEADER */
+.app-header{
+  position:sticky;top:0;z-index:200;
+  background:rgba(11,15,20,0.95);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(12px);
+  padding:0 20px;
+  display:flex;align-items:center;gap:0;
+  height:56px;
+}
+.app-logo{
+  font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;
+  color:var(--accent);letter-spacing:3px;display:flex;align-items:center;gap:8px;
+  padding-right:20px;border-right:1px solid var(--border);margin-right:16px;
+  white-space:nowrap;
+}
+.logo-bolt{
+  width:28px;height:28px;background:var(--accent);
+  clip-path:polygon(60% 0%,20% 45%,50% 45%,40% 100%,80% 55%,50% 55%);
+  animation:boltPulse 2s ease-in-out infinite;
+}
+@keyframes boltPulse{0%,100%{filter:drop-shadow(0 0 4px var(--accent));}50%{filter:drop-shadow(0 0 12px var(--accent));}}
+
+.header-projects{display:flex;align-items:center;gap:8px;flex:1;overflow-x:auto;}
+.proj-pill{
+  padding:5px 14px;border-radius:20px;border:1px solid var(--border);
+  background:transparent;color:var(--muted);font-family:'Rajdhani',sans-serif;
+  font-size:12px;font-weight:600;letter-spacing:1px;cursor:pointer;white-space:nowrap;
+  transition:all 0.2s;
+}
+.proj-pill:hover{border-color:var(--accent);color:var(--accent);}
+.proj-pill.active{background:var(--accent);border-color:var(--accent);color:#000;}
+.proj-pill.add-proj{border-style:dashed;color:var(--muted2);}
+
+.header-actions{display:flex;gap:8px;margin-left:auto;padding-left:12px;}
+
+/* MAIN LAYOUT */
+.app-body{display:flex;height:calc(100vh - 56px);position:relative;z-index:1;}
+
+/* SIDEBAR */
+.sidebar{
+  width:56px;background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:4px;
+  flex-shrink:0;
+}
+.nav-icon{
+  width:40px;height:40px;border-radius:8px;display:flex;align-items:center;
+  justify-content:center;font-size:18px;cursor:pointer;transition:all 0.2s;
+  position:relative;border:1px solid transparent;
+}
+.nav-icon:hover{background:var(--surface2);border-color:var(--border);}
+.nav-icon.active{background:rgba(245,166,35,0.15);border-color:var(--accent);color:var(--accent);}
+.nav-icon .tooltip{
+  position:absolute;left:52px;background:var(--surface2);border:1px solid var(--border);
+  color:var(--text);font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:600;
+  letter-spacing:1px;padding:4px 10px;border-radius:6px;white-space:nowrap;
+  opacity:0;pointer-events:none;transition:opacity 0.2s;z-index:300;
+}
+.nav-icon:hover .tooltip{opacity:1;}
+.sidebar-divider{width:32px;height:1px;background:var(--border);margin:6px 0;}
+
+/* MAIN CONTENT */
+.main{flex:1;overflow-y:auto;position:relative;}
+.panel{display:none;padding:20px;animation:fadeIn 0.3s ease;}
+.panel.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+/* ─── BUTTONS ─── */
+.btn{
+  padding:7px 14px;border-radius:6px;border:1px solid var(--border2);
+  background:var(--surface2);color:var(--text);font-family:'Rajdhani',sans-serif;
+  font-size:12px;font-weight:600;letter-spacing:1px;cursor:pointer;transition:all 0.2s;
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+}
+.btn:hover{border-color:var(--accent);color:var(--accent);}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#000;font-weight:700;}
+.btn.primary:hover{background:#d4900a;}
+.btn.success{border-color:var(--green);color:var(--green);}
+.btn.danger{border-color:var(--red);color:var(--red);}
+.btn.blue{border-color:var(--blue);color:var(--blue);}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center;}
+
+/* ─── SECTION CARDS ─── */
+.section-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;margin-bottom:16px;overflow:hidden;
+}
+.section-header{
+  background:var(--surface2);padding:10px 14px;display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid var(--border);
+}
+.sdot{width:8px;height:8px;border-radius:50%;}
+.s-title-input{
+  background:transparent;border:none;font-family:'Rajdhani',sans-serif;
+  font-size:14px;font-weight:700;letter-spacing:1px;flex:1;outline:none;
+}
+.s-qty-wrap{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);}
+.s-qty-input{
+  background:var(--bg);border:1px solid var(--border);color:var(--accent);
+  font-family:'JetBrains Mono',monospace;font-size:12px;padding:3px 6px;
+  border-radius:4px;width:52px;text-align:center;
+}
+.s-qty-input:focus{outline:none;border-color:var(--accent);}
+
+.bom-table{width:100%;border-collapse:collapse;}
+.bom-table th{
+  background:var(--bg);padding:7px 10px;text-align:left;
+  font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:600;
+  letter-spacing:1.5px;text-transform:uppercase;color:var(--muted2);
+  border-bottom:1px solid var(--border);
+}
+.bom-table td{padding:5px 7px;border-bottom:1px solid rgba(42,58,74,0.5);vertical-align:middle;}
+.bom-table tr:last-child td{border-bottom:none;}
+.bom-table tr:hover td{background:rgba(245,166,35,0.03);}
+.ci{background:transparent;border:none;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:11px;width:100%;outline:none;padding:2px 3px;}
+.ci:focus{background:rgba(245,166,35,0.07);border-radius:3px;}
+.ci.qty{text-align:center;color:var(--accent);}
+.ci.rate{text-align:right;color:var(--green);}
+.sno{color:var(--muted2);font-size:10px;text-align:center;}
+.del-btn{background:transparent;border:none;color:var(--border2);cursor:pointer;font-size:13px;padding:2px 5px;border-radius:3px;transition:all 0.15s;}
+.del-btn:hover{color:var(--red);background:rgba(231,76,60,0.1);}
+.add-row-btn{width:100%;padding:7px;background:transparent;border:none;border-top:1px dashed var(--border);color:var(--muted2);font-family:'Rajdhani',sans-serif;font-size:11px;letter-spacing:1px;cursor:pointer;transition:all 0.2s;}
+.add-row-btn:hover{color:var(--accent);background:rgba(245,166,35,0.04);}
+
+/* ─── SUMMARY BAR ─── */
+.summary-bar{
+  position:fixed;bottom:0;left:56px;right:0;
+  background:rgba(11,15,20,0.97);border-top:1px solid var(--accent);
+  padding:10px 20px;display:flex;gap:28px;align-items:center;z-index:100;
+  backdrop-filter:blur(8px);
+}
+.sbar-item{display:flex;flex-direction:column;}
+.sbar-label{font-size:9px;color:var(--muted2);letter-spacing:1.5px;text-transform:uppercase;}
+.sbar-val{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:var(--accent);}
+.sbar-val.green{color:var(--green);}
+
+/* ─── COST TAB ─── */
+.cost-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+.cost-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;}
+.cost-card h3{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.cost-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(42,58,74,0.4);font-size:12px;}
+.cost-row:last-child{border-bottom:none;}
+.cost-amt{color:var(--green);font-weight:500;font-family:'Rajdhani',sans-serif;font-size:14px;}
+.cost-amt.total{color:var(--accent);font-size:22px;font-weight:700;}
+.markup-row{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
+.markup-row label{font-size:12px;color:var(--muted);}
+.markup-inp{background:var(--bg);border:1px solid var(--border);color:var(--accent);font-family:'Rajdhani',sans-serif;font-size:15px;padding:5px 10px;border-radius:6px;width:70px;text-align:center;}
+.markup-inp:focus{outline:none;border-color:var(--accent);}
+
+/* ─── PANEL LAYOUT ─── */
+.panel-outer{border:3px solid var(--accent);border-radius:10px;background:#060a0d;padding:16px;box-shadow:inset 0 0 40px rgba(0,0,0,0.6),0 0 30px rgba(245,166,35,0.08);}
+.panel-title-bar{font-family:'Rajdhani',sans-serif;font-size:11px;letter-spacing:3px;color:var(--accent);text-align:center;margin-bottom:14px;opacity:0.7;text-transform:uppercase;}
+.ps-row{border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:8px;}
+.ps-head{background:rgba(245,166,35,0.08);border-bottom:1px solid var(--border);padding:5px 12px;font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;display:flex;justify-content:space-between;}
+.ps-comps{display:flex;flex-wrap:wrap;gap:5px;padding:8px 10px;}
+.ps-comp{background:var(--surface2);border:1px solid var(--border);border-radius:3px;padding:3px 9px;font-size:9px;color:var(--blue);white-space:nowrap;display:flex;align-items:center;gap:5px;}
+.comp-led{width:5px;height:5px;border-radius:50%;background:var(--green);animation:led 1.8s ease-in-out infinite;}
+@keyframes led{0%,100%{opacity:1;}50%{opacity:0.25;}}
+
+/* ─── QUOTATION ─── */
+.quot-form{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:20px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group label{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.form-inp{background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:12px;padding:8px 12px;border-radius:6px;outline:none;transition:border-color 0.2s;}
+.form-inp:focus{border-color:var(--accent);}
+textarea.form-inp{resize:vertical;min-height:70px;}
+
+.quot-preview{
+  background:white;color:#1a1a1a;border-radius:10px;padding:32px;
+  font-family:'Crimson Pro',serif;font-size:14px;line-height:1.7;
+  box-shadow:0 8px 40px rgba(0,0,0,0.4);
+}
+.quot-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;padding-bottom:16px;border-bottom:3px solid #1a3a5c;}
+.comp-name{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:#1a3a5c;letter-spacing:2px;}
+.comp-sub{font-size:11px;color:#666;margin-top:2px;font-family:'JetBrains Mono',monospace;}
+.quot-meta{text-align:right;font-size:12px;color:#444;font-family:'JetBrains Mono',monospace;}
+.quot-body h2{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;color:#1a3a5c;margin:16px 0 8px;letter-spacing:1px;}
+.quot-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:12px;}
+.quot-table th{background:#1a3a5c;color:white;padding:7px 10px;text-align:left;font-family:'Rajdhani',sans-serif;font-size:11px;letter-spacing:1px;}
+.quot-table td{padding:6px 10px;border-bottom:1px solid #e0e0e0;}
+.quot-table tr:nth-child(even) td{background:#f8f9fa;}
+.quot-total-row td{font-weight:600;background:#f0f4f8 !important;color:#1a3a5c;}
+.quot-footer{margin-top:24px;padding-top:16px;border-top:1px solid #ccc;font-size:12px;color:#666;}
+.quot-sign{margin-top:32px;display:flex;justify-content:space-between;}
+.sign-box{text-align:center;width:160px;}
+.sign-line{border-top:1px solid #999;margin-bottom:4px;}
+
+/* ─── CABLE CALC ─── */
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.calc-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;}
+.calc-card h3{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;letter-spacing:1px;color:var(--accent);margin-bottom:16px;}
+.calc-field{margin-bottom:12px;}
+.calc-field label{display:block;font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.calc-inp{background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:13px;padding:8px 12px;border-radius:6px;outline:none;width:100%;transition:border-color 0.2s;}
+.calc-inp:focus{border-color:var(--accent);}
+select.calc-inp{cursor:pointer;}
+.result-box{background:var(--bg);border:1px solid var(--accent);border-radius:8px;padding:16px;margin-top:12px;}
+.result-item{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.result-item:last-child{border-bottom:none;}
+.result-label{color:var(--muted);}
+.result-val{color:var(--accent);font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;}
+.result-val.ok{color:var(--green);}
+.result-val.warn{color:#f39c12;}
+.result-val.danger{color:var(--red);}
+
+/* ─── CHECKLIST ─── */
+.check-section{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:14px;overflow:hidden;}
+.check-section-head{background:var(--surface2);padding:10px 14px;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;display:flex;align-items:center;gap:10px;cursor:pointer;}
+.check-body{padding:10px 14px;}
+.check-item{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid rgba(42,58,74,0.4);}
+.check-item:last-child{border-bottom:none;}
+.check-box{
+  width:18px;height:18px;border:2px solid var(--border2);border-radius:4px;
+  cursor:pointer;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;
+  transition:all 0.15s;
+}
+.check-box.checked{background:var(--green);border-color:var(--green);}
+.check-box.checked::after{content:'✓';color:white;font-size:11px;font-weight:700;}
+.check-text{font-size:12px;flex:1;}
+.check-note{margin-top:4px;}
+.check-note-inp{background:var(--bg);border:1px solid var(--border);color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:10px;padding:4px 8px;border-radius:4px;width:100%;outline:none;}
+.check-note-inp:focus{border-color:var(--accent);color:var(--text);}
+.check-status{font-size:10px;padding:2px 8px;border-radius:10px;white-space:nowrap;}
+.check-status.ok{background:rgba(46,204,113,0.15);color:var(--green);}
+.check-status.fail{background:rgba(231,76,60,0.15);color:var(--red);}
+.check-status.na{background:rgba(122,154,176,0.15);color:var(--muted);}
+.progress-bar-wrap{background:var(--bg);border-radius:20px;height:6px;margin-bottom:14px;overflow:hidden;}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));border-radius:20px;transition:width 0.4s ease;}
+
+/* ─── PROJECTS ─── */
+.proj-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:500;align-items:center;justify-content:center;}
+.proj-modal.open{display:flex;}
+.proj-modal-box{background:var(--surface);border:1px solid var(--accent);border-radius:12px;padding:28px;width:420px;max-width:92vw;}
+.proj-modal-box h2{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;letter-spacing:2px;color:var(--accent);margin-bottom:20px;}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:640px){
+  .cost-grid,.calc-grid,.form-grid{grid-template-columns:1fr;}
+  .summary-bar{gap:14px;padding:8px 12px;}
+  .sbar-val{font-size:14px;}
+  .quot-preview{padding:20px;}
+  .quot-head{flex-direction:column;gap:10px;}
+}
+
+/* ─── PRINT ─── */
+@media print{
+  .app-header,.sidebar,.summary-bar,.toolbar,.del-btn,.add-row-btn,.nav-icon{display:none!important;}
+  .app-body{height:auto;}
+  .main{overflow:visible;}
+  .panel{display:block!important;}
+  body{background:white;color:black;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<div class="app-header">
+  <div class="app-logo">
+    <div class="logo-bolt"></div>
+    ELECTRAPRO
+  </div>
+  <div class="header-projects" id="projTabs"></div>
+  <div class="header-actions">
+    <button class="btn primary" onclick="openNewProjModal()">＋ Project</button>
+  </div>
+</div>
+
+<!-- ══ BODY ══ -->
+<div class="app-body">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="nav-icon active" onclick="showPanel('bom',this)" title="">📋<span class="tooltip">BOM</span></div>
+    <div class="nav-icon" onclick="showPanel('cost',this)">💰<span class="tooltip">Cost</span></div>
+    <div class="nav-icon" onclick="showPanel('layout',this)">🔲<span class="tooltip">Layout</span></div>
+    <div class="sidebar-divider"></div>
+    <div class="nav-icon" onclick="showPanel('quotation',this)">📄<span class="tooltip">Quotation</span></div>
+    <div class="nav-icon" onclick="showPanel('cable',this)">🔌<span class="tooltip">Cable Calc</span></div>
+    <div class="nav-icon" onclick="showPanel('checklist',this)">✅<span class="tooltip">Checklist</span></div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- ══════════ BOM PANEL ══════════ -->
+    <div class="panel active" id="panel-bom">
+      <div class="toolbar">
+        <button class="btn primary" onclick="addSection()">＋ Section</button>
+        <button class="btn" onclick="addRowToLast()">＋ Item</button>
+        <button class="btn success" onclick="exportCSV()">↓ CSV</button>
+        <button class="btn blue" onclick="window.print()">🖨 Print</button>
+        <button class="btn" onclick="loadSample()">📂 Sample</button>
+        <button class="btn danger" onclick="clearBOM()">🗑 Clear</button>
+      </div>
+      <div id="bom-sections"></div>
+    </div>
+
+    <!-- ══════════ COST PANEL ══════════ -->
+    <div class="panel" id="panel-cost">
+      <div class="markup-row">
+        <label>Profit %</label>
+        <input class="markup-inp" type="number" id="markup" value="15" min="0" max="100" oninput="renderCost()">
+        <label>GST %</label>
+        <input class="markup-inp" type="number" id="gst" value="18" min="0" oninput="renderCost()">
+        <label>Transport ₹</label>
+        <input class="markup-inp" type="number" id="transport" value="0" min="0" oninput="renderCost()" style="width:90px">
+      </div>
+      <div class="cost-grid">
+        <div class="cost-card"><h3>Section Breakdown</h3><div id="sec-cost"></div></div>
+        <div class="cost-card"><h3>Final Summary</h3><div id="final-cost"></div></div>
+      </div>
+    </div>
+
+    <!-- ══════════ LAYOUT PANEL ══════════ -->
+    <div class="panel" id="panel-layout">
+      <div class="toolbar">
+        <button class="btn" onclick="renderLayout()">🔄 Refresh</button>
+        <button class="btn blue" onclick="window.print()">🖨 Print</button>
+      </div>
+      <div class="panel-outer">
+        <div class="panel-title-bar" id="layoutTitle">ELECTRICAL PANEL</div>
+        <div id="layout-grid"></div>
+      </div>
+    </div>
+
+    <!-- ══════════ QUOTATION PANEL ══════════ -->
+    <div class="panel" id="panel-quotation">
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px;">
+        <div class="quot-form" style="flex:1;min-width:280px;">
+          <div class="form-grid">
+            <div class="form-group"><label>Your Company Name</label><input class="form-inp" id="q-comp" value="Insta Power Control & Equipments Pvt. Ltd." oninput="buildQuot()"></div>
+            <div class="form-group"><label>Company Address</label><input class="form-inp" id="q-addr" value="Bhilai, Chhattisgarh" oninput="buildQuot()"></div>
+            <div class="form-group"><label>Client Name</label><input class="form-inp" id="q-client" value="Bhawanipatna Hospital" oninput="buildQuot()"></div>
+            <div class="form-group"><label>Client Address</label><input class="form-inp" id="q-caddr" value="Bhawanipatna, Odisha" oninput="buildQuot()"></div>
+            <div class="form-group"><label>Quotation No.</label><input class="form-inp" id="q-no" value="IPCE-25-07-4078" oninput="buildQuot()"></div>
+            <div class="form-group"><label>Date</label><input class="form-inp" type="date" id="q-date" oninput="buildQuot()"></div>
+            <div class="form-group"><label>Validity (days)</label><input class="form-inp" id="q-valid" value="30" oninput="buildQuot()"></div>
+            <div class="form-group"><label>Delivery (weeks)</label><input class="form-inp" id="q-delivery" value="8-10" oninput="buildQuot()"></div>
+            <div class="form-group" style="grid-column:span 2"><label>Terms & Conditions</label><textarea class="form-inp" id="q-terms" rows="3" oninput="buildQuot()">50% advance with order. Balance before dispatch. Warranty: 12 months from date of commissioning. GST extra as applicable.</textarea></div>
+          </div>
+          <div style="margin-top:12px;display:flex;gap:8px;">
+            <button class="btn primary" onclick="printQuot()">🖨 Print Quotation</button>
+            <button class="btn success" onclick="buildQuot()">🔄 Refresh</button>
+          </div>
+        </div>
+      </div>
+      <div class="quot-preview" id="quot-preview"></div>
+    </div>
+
+    <!-- ══════════ CABLE CALC PANEL ══════════ -->
+    <div class="panel" id="panel-cable">
+      <div class="calc-grid">
+        <div class="calc-card">
+          <h3>⚡ Cable Sizing Calculator</h3>
+          <div class="calc-field"><label>Load (kW)</label><input class="calc-inp" type="number" id="c-kw" value="25" oninput="calcCable()"></div>
+          <div class="calc-field"><label>Voltage (V)</label>
+            <select class="calc-inp" id="c-volt" onchange="calcCable()">
+              <option value="415">415V (3-Phase)</option>
+              <option value="230">230V (1-Phase)</option>
+              <option value="11000">11kV (HT)</option>
+            </select>
+          </div>
+          <div class="calc-field"><label>Power Factor</label><input class="calc-inp" type="number" id="c-pf" value="0.85" step="0.01" min="0.5" max="1" oninput="calcCable()"></div>
+          <div class="calc-field"><label>Cable Length (m)</label><input class="calc-inp" type="number" id="c-len" value="50" oninput="calcCable()"></div>
+          <div class="calc-field"><label>Ambient Temp (°C)</label><input class="calc-inp" type="number" id="c-temp" value="40" oninput="calcCable()"></div>
+          <div class="calc-field"><label>Installation</label>
+            <select class="calc-inp" id="c-inst" onchange="calcCable()">
+              <option value="0.9">Underground</option>
+              <option value="1.0" selected>Conduit / Tray</option>
+              <option value="0.8">Bunched cables</option>
+            </select>
+          </div>
+          <div class="calc-field"><label>Voltage Drop Limit (%)</label><input class="calc-inp" type="number" id="c-vdlim" value="5" oninput="calcCable()"></div>
+          <div class="result-box" id="cable-result"></div>
+        </div>
+
+        <div class="calc-card">
+          <h3>🔒 MCB / MCCB Rating Picker</h3>
+          <div class="calc-field"><label>Full Load Current (A)</label><input class="calc-inp" type="number" id="m-flc" value="45" oninput="calcMCB()"></div>
+          <div class="calc-field"><label>Type</label>
+            <select class="calc-inp" id="m-type" onchange="calcMCB()">
+              <option value="motor">Motor Load</option>
+              <option value="lighting">Lighting</option>
+              <option value="heating">Heating</option>
+              <option value="general">General</option>
+            </select>
+          </div>
+          <div class="result-box" id="mcb-result" style="margin-top:16px"></div>
+
+          <h3 style="margin-top:24px">📐 Power Calculator</h3>
+          <div class="calc-field"><label>Voltage (V)</label><input class="calc-inp" type="number" id="p-v" value="415" oninput="calcPower()"></div>
+          <div class="calc-field"><label>Current (A)</label><input class="calc-inp" type="number" id="p-i" value="50" oninput="calcPower()"></div>
+          <div class="calc-field"><label>Power Factor</label><input class="calc-inp" type="number" id="p-pf" value="0.85" step="0.01" oninput="calcPower()"></div>
+          <div class="calc-field"><label>Phases</label>
+            <select class="calc-inp" id="p-ph" onchange="calcPower()">
+              <option value="3">3-Phase</option>
+              <option value="1">1-Phase</option>
+            </select>
+          </div>
+          <div class="result-box" id="power-result"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ CHECKLIST PANEL ══════════ -->
+    <div class="panel" id="panel-checklist">
+      <div class="toolbar">
+        <button class="btn primary" onclick="addCheckSection()">＋ Section</button>
+        <button class="btn success" onclick="exportChecklist()">↓ Export</button>
+        <button class="btn blue" onclick="window.print()">🖨 Print</button>
+        <span style="margin-left:auto;font-size:12px;color:var(--muted)" id="check-pct">0% complete</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="check-progress" style="width:0%"></div></div>
+      <div id="check-sections"></div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app-body -->
+
+<!-- SUMMARY BAR -->
+<div class="summary-bar">
+  <div class="sbar-item"><span class="sbar-label">Project</span><span class="sbar-val" id="sb-proj" style="font-size:13px;color:var(--muted)">—</span></div>
+  <div class="sbar-item"><span class="sbar-label">Items</span><span class="sbar-val" id="sb-items">0</span></div>
+  <div class="sbar-item"><span class="sbar-label">Sections</span><span class="sbar-val" id="sb-secs">0</span></div>
+  <div class="sbar-item"><span class="sbar-label">Material</span><span class="sbar-val green" id="sb-mat">₹0</span></div>
+  <div class="sbar-item"><span class="sbar-label">Final+GST</span><span class="sbar-val" id="sb-final">₹0</span></div>
+</div>
+
+<!-- PROJECT MODAL -->
+<div class="proj-modal" id="projModal">
+  <div class="proj-modal-box">
+    <h2>NEW PROJECT</h2>
+    <div class="form-group" style="margin-bottom:12px"><label>Project Name</label><input class="form-inp" id="new-proj-name" placeholder="Main HVAC Panel (MCC-2)"></div>
+    <div class="form-group" style="margin-bottom:12px"><label>Client</label><input class="form-inp" id="new-proj-client" placeholder="Client Name"></div>
+    <div class="form-group" style="margin-bottom:20px"><label>Enquiry No.</label><input class="form-inp" id="new-proj-no" placeholder="IPCE-25-XX-XXXX"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" onclick="closeProjModal()">Cancel</button>
+      <button class="btn primary" onclick="createProject()">Create</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+let projects = [];
+let currentProjId = null;
+const COLORS = ['#f5a623','#2ecc71','#3498db','#e8601a','#9b59b6','#ff7b72','#00d2ff','#ffd700'];
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function fmtINR(n){if(!n)return '₹0';return '₹'+Math.round(n).toLocaleString('en-IN');}
+
+function proj(){return projects.find(p=>p.id===currentProjId)||{sections:[],name:'—',client:'',enquiry:''};}
+
+// ── Project management ──
+function openNewProjModal(){document.getElementById('projModal').classList.add('open');}
+function closeProjModal(){document.getElementById('projModal').classList.remove('open');}
+function createProject(){
+  const name=document.getElementById('new-proj-name').value.trim()||'New Project';
+  const client=document.getElementById('new-proj-client').value.trim();
+  const enquiry=document.getElementById('new-proj-no').value.trim();
+  const p={id:uid(),name,client,enquiry,sections:[],checkSections:[]};
+  projects.push(p);
+  currentProjId=p.id;
+  closeProjModal();
+  renderProjTabs();renderBOM();renderChecklist();updateSummary();
+  document.getElementById('new-proj-name').value='';
+  document.getElementById('new-proj-client').value='';
+  document.getElementById('new-proj-no').value='';
+}
+function switchProject(id){
+  currentProjId=id;
+  renderProjTabs();renderBOM();renderCost();renderLayout();buildQuot();renderChecklist();updateSummary();
+}
+function renderProjTabs(){
+  const el=document.getElementById('projTabs');
+  el.innerHTML=projects.map(p=>`<button class="proj-pill${p.id===currentProjId?' active':''}" onclick="switchProject('${p.id}')">${p.name}</button>`).join('');
+  el.innerHTML+=`<button class="proj-pill add-proj" onclick="openNewProjModal()">＋ New</button>`;
+}
+
+// ── Panels ──
+function showPanel(id,el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-icon').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  el.classList.add('active');
+  if(id==='cost')renderCost();
+  if(id==='layout')renderLayout();
+  if(id==='quotation')buildQuot();
+  if(id==='cable'){calcCable();calcMCB();calcPower();}
+  if(id==='checklist')renderChecklist();
+}
+
+// ══════════════════════════════════════════
+//  BOM
+// ══════════════════════════════════════════
+function addSection(name='New Section',panelQty=1){
+  if(!currentProjId)return alert('Create a project first!');
+  proj().sections.push({id:uid(),name,panelQty,rows:[]});
+  renderBOM();
+}
+function addRow(sid){
+  const s=proj().sections.find(x=>x.id===sid);
+  if(s)s.rows.push({id:uid(),desc:'',make:'',model:'',qty:1,rate:0});
+  renderBOM();
+}
+function addRowToLast(){
+  const p=proj();
+  if(!p.sections.length)addSection('Section 1');
+  else addRow(p.sections[p.sections.length-1].id);
+}
+function delRow(sid,rid){
+  const s=proj().sections.find(x=>x.id===sid);
+  if(s)s.rows=s.rows.filter(r=>r.id!==rid);
+  renderBOM();
+}
+function delSection(id){
+  if(!confirm('Delete section?'))return;
+  proj().sections=proj().sections.filter(s=>s.id!==id);
+  renderBOM();
+}
+function updateSec(id,field,val){
+  const s=proj().sections.find(x=>x.id===id);
+  if(s)s[field]=field==='panelQty'?parseInt(val)||1:val;
+  updateSummary();
+}
+function updateRow(sid,rid,field,val){
+  const s=proj().sections.find(x=>x.id===sid);
+  if(!s)return;
+  const r=s.rows.find(x=>x.id===rid);
+  if(r)r[field]=(field==='qty'||field==='rate')?parseFloat(val)||0:val;
+  updateSummary();
+}
+
+function renderBOM(){
+  const container=document.getElementById('bom-sections');
+  container.innerHTML='';
+  const p=proj();
+  if(!p.sections){updateSummary();return;}
+  p.sections.forEach((s,si)=>{
+    const col=COLORS[si%COLORS.length];
+    const div=document.createElement('div');
+    div.className='section-card';
+    div.innerHTML=`
+      <div class="section-header">
+        <div class="sdot" style="background:${col}"></div>
+        <input class="s-title-input" style="color:${col}" value="${s.name}" oninput="updateSec('${s.id}','name',this.value)" placeholder="Section Name">
+        <div class="s-qty-wrap">Nos: <input class="s-qty-input" type="number" value="${s.panelQty}" min="1" oninput="updateSec('${s.id}','panelQty',this.value)"></div>
+        <button class="btn danger" style="padding:3px 9px;font-size:11px" onclick="delSection('${s.id}')">✕</button>
+      </div>
+      <table class="bom-table">
+        <thead><tr><th style="width:28px">#</th><th style="width:36%">Description</th><th style="width:14%">Make</th><th style="width:16%">Model</th><th style="width:7%">Qty</th><th style="width:10%">Rate ₹</th><th style="width:10%">Amount</th><th style="width:24px"></th></tr></thead>
+        <tbody>${s.rows.map((r,ri)=>`
+          <tr>
+            <td class="sno">${ri+1}</td>
+            <td><input class="ci" value="${r.desc}" placeholder="Component..." oninput="updateRow('${s.id}','${r.id}','desc',this.value)"></td>
+            <td><input class="ci" value="${r.make}" placeholder="Make" oninput="updateRow('${s.id}','${r.id}','make',this.value)"></td>
+            <td><input class="ci" value="${r.model}" placeholder="Model" oninput="updateRow('${s.id}','${r.id}','model',this.value)"></td>
+            <td><input class="ci qty" type="number" value="${r.qty}" min="1" oninput="updateRow('${s.id}','${r.id}','qty',this.value)"></td>
+            <td><input class="ci rate" type="number" value="${r.rate}" min="0" placeholder="0" oninput="updateRow('${s.id}','${r.id}','rate',this.value)"></td>
+            <td style="color:#2ecc71;font-size:11px;font-family:'Rajdhani',sans-serif;font-weight:600;text-align:right;padding-right:6px">${fmtINR(r.qty*r.rate*s.panelQty)}</td>
+            <td><button class="del-btn" onclick="delRow('${s.id}','${r.id}')">✕</button></td>
+          </tr>`).join('')}</tbody>
+      </table>
+      <button class="add-row-btn" onclick="addRow('${s.id}')">＋ Add Item to ${s.name}</button>`;
+    container.appendChild(div);
+  });
+  updateSummary();renderCost();renderLayout();buildQuot();
+}
+
+function secTotal(s){return s.rows.reduce((sum,r)=>sum+(r.qty*r.rate*s.panelQty),0);}
+function grandTotal(){return(proj().sections||[]).reduce((sum,s)=>sum+secTotal(s),0);}
+function updateSummary(){
+  const p=proj();
+  const items=(p.sections||[]).reduce((s,sec)=>s+sec.rows.length,0);
+  document.getElementById('sb-items').textContent=items;
+  document.getElementById('sb-secs').textContent=(p.sections||[]).length;
+  document.getElementById('sb-proj').textContent=p.name||'—';
+  const gt=grandTotal();
+  document.getElementById('sb-mat').textContent=fmtINR(gt);
+  const gst=parseFloat(document.getElementById('gst')?.value||18)/100;
+  const markup=parseFloat(document.getElementById('markup')?.value||15)/100;
+  const trans=parseFloat(document.getElementById('transport')?.value||0);
+  const final=(gt*(1+markup)+trans)*(1+gst);
+  document.getElementById('sb-final').textContent=fmtINR(final);
+}
+
+function exportCSV(){
+  const p=proj();
+  let csv=`Bill of Material\nProject,${p.name}\nClient,${p.client}\nEnquiry,${p.enquiry}\n\n`;
+  (p.sections||[]).forEach(s=>{
+    csv+=`\nSECTION: ${s.name} (${s.panelQty} Nos)\n`;
+    csv+=`S.No.,Description,Make,Model,Qty/Panel,Panel Qty,Total Qty,Rate,Amount\n`;
+    s.rows.forEach((r,i)=>{
+      const tq=r.qty*s.panelQty;
+      csv+=`${i+1},"${r.desc}","${r.make}","${r.model}",${r.qty},${s.panelQty},${tq},${r.rate},${tq*r.rate}\n`;
+    });
+    csv+=`Section Total,,,,,,,,"${secTotal(s)}"\n`;
+  });
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`BOM_${p.name.replace(/\s+/g,'_')}.csv`;
+  a.click();
+}
+function clearBOM(){if(confirm('Clear all sections?')){proj().sections=[];renderBOM();}}
+
+// ══════════════════════════════════════════
+//  COST
+// ══════════════════════════════════════════
+function renderCost(){
+  const markup=parseFloat(document.getElementById('markup').value||15)/100;
+  const gstPct=parseFloat(document.getElementById('gst').value||18)/100;
+  const trans=parseFloat(document.getElementById('transport').value||0);
+  const gt=grandTotal();
+  const profit=gt*markup;
+  const sub=gt+profit+trans;
+  const gstAmt=sub*gstPct;
+  const final=sub+gstAmt;
+  const sections=proj().sections||[];
+  let bHTML=sections.map(s=>{
+    const tot=secTotal(s);
+    const pct=gt?Math.round(tot/gt*100):0;
+    return `<div class="cost-row"><span>${s.name}</span><span class="cost-amt">${fmtINR(tot)} <span style="color:var(--muted2);font-size:10px">${pct}%</span></span></div>`;
+  }).join('');
+  if(!sections.length)bHTML='<div style="color:var(--muted2);font-size:12px;padding:10px 0">No data. Add items in BOM.</div>';
+  document.getElementById('sec-cost').innerHTML=bHTML;
+  document.getElementById('final-cost').innerHTML=`
+    <div class="cost-row"><span>Material Cost</span><span class="cost-amt">${fmtINR(gt)}</span></div>
+    <div class="cost-row"><span>Profit (${Math.round(markup*100)}%)</span><span class="cost-amt">${fmtINR(profit)}</span></div>
+    <div class="cost-row"><span>Transport</span><span class="cost-amt">${fmtINR(trans)}</span></div>
+    <div class="cost-row"><span>Sub-Total</span><span class="cost-amt">${fmtINR(sub)}</span></div>
+    <div class="cost-row"><span>GST (${Math.round(gstPct*100)}%)</span><span class="cost-amt">${fmtINR(gstAmt)}</span></div>
+    <div class="cost-row" style="border-top:1px solid var(--accent);margin-top:6px;padding-top:6px">
+      <span style="color:var(--accent);font-family:'Rajdhani',sans-serif;font-weight:700">GRAND TOTAL</span>
+      <span class="cost-amt total">${fmtINR(final)}</span>
+    </div>`;
+  updateSummary();
+}
+
+// ══════════════════════════════════════════
+//  LAYOUT
+// ══════════════════════════════════════════
+function renderLayout(){
+  const p=proj();
+  document.getElementById('layoutTitle').textContent=(p.name||'ELECTRICAL PANEL').toUpperCase();
+  const grid=document.getElementById('layout-grid');
+  grid.innerHTML='';
+  (p.sections||[]).forEach((s,si)=>{
+    const col=COLORS[si%COLORS.length];
+    const comps=s.rows.filter(r=>r.desc).slice(0,14);
+    const div=document.createElement('div');
+    div.className='ps-row';div.style.borderColor=col+'44';
+    div.innerHTML=`
+      <div class="ps-head" style="color:${col}">
+        <span>${s.name.toUpperCase()}</span>
+        <span style="color:var(--muted2);font-size:10px">${s.panelQty} Nos · ${s.rows.length} items · ${fmtINR(secTotal(s))}</span>
+      </div>
+      <div class="ps-comps">
+        ${comps.map(r=>`<div class="ps-comp"><div class="comp-led"></div>${r.desc.slice(0,28)}${r.desc.length>28?'…':''} <span style="color:var(--muted2)">[${r.qty}]</span></div>`).join('')}
+        ${s.rows.length>14?`<div class="ps-comp" style="color:var(--muted2)">+${s.rows.length-14} more</div>`:''}
+      </div>`;
+    grid.appendChild(div);
+  });
+  if(!(p.sections||[]).length)grid.innerHTML='<div style="color:var(--muted2);text-align:center;padding:40px;font-size:12px">Add sections in BOM tab to see panel layout</div>';
+}
+
+// ══════════════════════════════════════════
+//  QUOTATION
+// ══════════════════════════════════════════
+function buildQuot(){
+  const p=proj();
+  const comp=document.getElementById('q-comp').value;
+  const addr=document.getElementById('q-addr').value;
+  const client=document.getElementById('q-client').value||p.client;
+  const caddr=document.getElementById('q-caddr').value;
+  const qno=document.getElementById('q-no').value||p.enquiry;
+  const qdate=document.getElementById('q-date').value;
+  const valid=document.getElementById('q-valid').value;
+  const delivery=document.getElementById('q-delivery').value;
+  const terms=document.getElementById('q-terms').value;
+  const markup=parseFloat(document.getElementById('markup')?.value||15)/100;
+  const gstPct=parseFloat(document.getElementById('gst')?.value||18)/100;
+  const trans=parseFloat(document.getElementById('transport')?.value||0);
+  const gt=grandTotal();
+  const profit=gt*markup;
+  const sub=gt+profit+trans;
+  const gstAmt=sub*gstPct;
+  const final=sub+gstAmt;
+  const dateStr=qdate?new Date(qdate).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  const sections=p.sections||[];
+  let rows=sections.map((s,i)=>`
+    <tr>
+      <td>${i+1}</td>
+      <td>${s.name}</td>
+      <td>${s.rows.length} items</td>
+      <td>${s.panelQty} Nos</td>
+      <td style="text-align:right">${fmtINR(secTotal(s))}</td>
+    </tr>`).join('');
+  document.getElementById('quot-preview').innerHTML=`
+    <div class="quot-head">
+      <div>
+        <div class="comp-name">${comp}</div>
+        <div class="comp-sub">${addr}</div>
+        <div class="comp-sub" style="margin-top:4px">CPRI Approved Panel Builder</div>
+      </div>
+      <div class="quot-meta">
+        <div><strong>Quotation No:</strong> ${qno}</div>
+        <div><strong>Date:</strong> ${dateStr}</div>
+        <div><strong>Valid for:</strong> ${valid} days</div>
+      </div>
+    </div>
+    <div class="quot-body">
+      <p>To,<br><strong>${client}</strong><br>${caddr}</p>
+      <h2>SUBJECT: Quotation for ${p.name||'Electrical Panel'}</h2>
+      <p>Dear Sir/Madam,<br>We are pleased to submit our quotation for the supply of electrical panels as detailed below:</p>
+      <table class="quot-table">
+        <thead><tr><th>#</th><th>Description</th><th>Scope</th><th>Qty</th><th>Amount (₹)</th></tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot>
+          <tr class="quot-total-row"><td colspan="4" style="text-align:right"><strong>Material Sub-Total</strong></td><td style="text-align:right"><strong>${fmtINR(gt)}</strong></td></tr>
+          <tr class="quot-total-row"><td colspan="4" style="text-align:right">Profit & Overhead (${Math.round(markup*100)}%)</td><td style="text-align:right">${fmtINR(profit)}</td></tr>
+          ${trans?`<tr class="quot-total-row"><td colspan="4" style="text-align:right">Transport</td><td style="text-align:right">${fmtINR(trans)}</td></tr>`:''}
+          <tr class="quot-total-row"><td colspan="4" style="text-align:right">GST (${Math.round(gstPct*100)}%)</td><td style="text-align:right">${fmtINR(gstAmt)}</td></tr>
+          <tr style="background:#1a3a5c;color:white"><td colspan="4" style="text-align:right;padding:8px 10px;font-weight:700">GRAND TOTAL</td><td style="text-align:right;padding:8px 10px;font-weight:700;font-size:16px">${fmtINR(final)}</td></tr>
+        </tfoot>
+      </table>
+      <h2>Delivery</h2><p>${delivery} weeks from receipt of confirmed order and advance payment.</p>
+      <h2>Terms & Conditions</h2><p style="white-space:pre-wrap">${terms}</p>
+    </div>
+    <div class="quot-footer">
+      <p>Thanking you and hoping to receive your valuable order.</p>
+      <div class="quot-sign">
+        <div class="sign-box"><div style="height:40px"></div><div class="sign-line"></div><p>Authorized Signatory<br><strong>${comp}</strong></p></div>
+        <div class="sign-box"><div style="height:40px"></div><div class="sign-line"></div><p>Client Signature<br><strong>${client}</strong></p></div>
+      </div>
+    </div>`;
+}
+function printQuot(){
+  const content=document.getElementById('quot-preview').innerHTML;
+  const w=window.open('','_blank');
+  w.document.write(`<html><head><title>Quotation</title><link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Rajdhani:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"><style>body{font-family:'Crimson Pro',serif;color:#1a1a1a;padding:32px;font-size:14px;line-height:1.7;}.comp-name{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:#1a3a5c;letter-spacing:2px;}.comp-sub{font-size:11px;color:#666;font-family:'JetBrains Mono',monospace;}.quot-head{display:flex;justify-content:space-between;margin-bottom:24px;padding-bottom:16px;border-bottom:3px solid #1a3a5c;}.quot-meta{text-align:right;font-size:12px;font-family:'JetBrains Mono',monospace;}.quot-body h2{font-family:'Rajdhani',sans-serif;font-size:15px;color:#1a3a5c;margin:16px 0 6px;letter-spacing:1px;}.quot-table{width:100%;border-collapse:collapse;font-size:12px;margin:10px 0;}.quot-table th{background:#1a3a5c;color:white;padding:6px 10px;text-align:left;font-family:'Rajdhani',sans-serif;}.quot-table td{padding:5px 10px;border-bottom:1px solid #e0e0e0;}.quot-total-row td{background:#f0f4f8;font-weight:600;color:#1a3a5c;}.quot-footer{margin-top:24px;padding-top:16px;border-top:1px solid #ccc;font-size:12px;color:#555;}.quot-sign{display:flex;justify-content:space-between;margin-top:32px;}.sign-box{text-align:center;width:160px;}.sign-line{border-top:1px solid #999;margin-bottom:4px;}</style></head><body>${content}</body></html>`);
+  w.document.close();w.print();
+}
+
+// ══════════════════════════════════════════
+//  CABLE CALC
+// ══════════════════════════════════════════
+function calcCable(){
+  const kw=parseFloat(document.getElementById('c-kw').value)||25;
+  const volt=parseFloat(document.getElementById('c-volt').value)||415;
+  const pf=parseFloat(document.getElementById('c-pf').value)||0.85;
+  const len=parseFloat(document.getElementById('c-len').value)||50;
+  const temp=parseFloat(document.getElementById('c-temp').value)||40;
+  const instF=parseFloat(document.getElementById('c-inst').value)||1.0;
+  const vdLim=parseFloat(document.getElementById('c-vdlim').value)||5;
+  const phases=volt>=1000?1:(volt===230?1:3);
+  const flc=phases===3?(kw*1000)/(Math.sqrt(3)*volt*pf):(kw*1000)/(volt*pf);
+  const tempF=temp<=30?1:temp<=40?0.94:temp<=45?0.9:temp<=50?0.85:0.8;
+  const deratF=tempF*instF;
+  const designCurrent=flc/deratF;
+  const sizes=[1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300];
+  const capacity=[13,18,24,31,44,60,80,99,119,155,190,230,269,312,382,440];
+  let idx=sizes.findIndex((_,i)=>capacity[i]>=designCurrent);
+  if(idx<0)idx=sizes.length-1;
+  const rho=0.0175;
+  const area=sizes[idx];
+  const vdrop=phases===3?(Math.sqrt(3)*rho*len*flc)/(area*1000)*100:(2*rho*len*flc)/(area*1000)*100;
+  let vdClass=vdrop<vdLim?'ok':vdrop<vdLim*1.5?'warn':'danger';
+  document.getElementById('cable-result').innerHTML=`
+    <div class="result-item"><span class="result-label">Full Load Current</span><span class="result-val ok">${flc.toFixed(1)} A</span></div>
+    <div class="result-item"><span class="result-label">Design Current (derated)</span><span class="result-val">${designCurrent.toFixed(1)} A</span></div>
+    <div class="result-item"><span class="result-label">Recommended Cable</span><span class="result-val ok">${area} mm² (${phases===3?'3C':'2C'})</span></div>
+    <div class="result-item"><span class="result-label">Cable Capacity</span><span class="result-val">${capacity[idx]} A</span></div>
+    <div class="result-item"><span class="result-label">Voltage Drop</span><span class="result-val ${vdClass}">${vdrop.toFixed(2)}% ${vdrop>=vdLim?'⚠ Exceeds limit':''}</span></div>
+    <div class="result-item"><span class="result-label">Derating Factor</span><span class="result-val">${deratF.toFixed(2)}</span></div>`;
+}
+function calcMCB(){
+  const flc=parseFloat(document.getElementById('m-flc').value)||45;
+  const type=document.getElementById('m-type').value;
+  const startF=type==='motor'?2.5:type==='heating'?1.0:1.25;
+  const ratings=[6,10,16,20,25,32,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250];
+  const mccbSizes=[63,100,125,160,200,250,315,400,500,630,800,1000,1250];
+  const tripCurrent=flc*startF;
+  const mcbR=ratings.find(r=>r>=tripCurrent)||ratings[ratings.length-1];
+  const mccbR=mcbR>100?mccbSizes.find(r=>r>=mcbR)||mccbSizes[mccbSizes.length-1]:null;
+  document.getElementById('mcb-result').innerHTML=`
+    <div class="result-item"><span class="result-label">Trip Current (×${startF})</span><span class="result-val">${tripCurrent.toFixed(1)} A</span></div>
+    <div class="result-item"><span class="result-label">${mcbR>100?'MCCB':'MCB'} Rating</span><span class="result-val ok">${mccbR||mcbR} A</span></div>
+    <div class="result-item"><span class="result-label">Type</span><span class="result-val">${mcbR<=100?'MCB ('+mcbR+'A)':'MCCB ('+mccbR+'A)'}</span></div>`;
+}
+function calcPower(){
+  const v=parseFloat(document.getElementById('p-v').value)||415;
+  const i=parseFloat(document.getElementById('p-i').value)||50;
+  const pf=parseFloat(document.getElementById('p-pf').value)||0.85;
+  const ph=parseInt(document.getElementById('p-ph').value)||3;
+  const kva=ph===3?(Math.sqrt(3)*v*i)/1000:(v*i)/1000;
+  const kw=kva*pf;
+  const kvar=Math.sqrt(kva**2-kw**2);
+  document.getElementById('power-result').innerHTML=`
+    <div class="result-item"><span class="result-label">Apparent Power (kVA)</span><span class="result-val">${kva.toFixed(2)} kVA</span></div>
+    <div class="result-item"><span class="result-label">Active Power (kW)</span><span class="result-val ok">${kw.toFixed(2)} kW</span></div>
+    <div class="result-item"><span class="result-label">Reactive Power (kVAR)</span><span class="result-val warn">${kvar.toFixed(2)} kVAR</span></div>`;
+}
+
+// ══════════════════════════════════════════
+//  CHECKLIST
+// ══════════════════════════════════════════
+const defaultChecklist=[
+  {id:uid(),title:'Panel Incoming',items:[
+    {id:uid(),text:'Incoming cable gland size verified',status:'ok',checked:false,note:''},
+    {id:uid(),text:'Bus bar sizing as per design',status:'ok',checked:false,note:''},
+    {id:uid(),text:'ACB/MCCB rating matches BOM',status:'ok',checked:false,note:''},
+    {id:uid(),text:'CT ratio verified',status:'ok',checked:false,note:''},
+    {id:uid(),text:'Metering wiring checked',status:'ok',checked:false,note:''},
+  ]},
+  {id:uid(),title:'Outgoing Feeders',items:[
+    {id:uid(),text:'MCCB rating as per load calculation',status:'ok',checked:false,note:''},
+    {id:uid(),text:'Cable sizing verified',status:'ok',checked:false,note:''},
+    {id:uid(),text:'Indicating lamps functional',status:'ok',checked:false,note:''},
+    {id:uid(),text:'Auxiliary contacts wired correctly',status:'ok',checked:false,note:''},
+  ]},
+  {id:uid(),title:'Starters & Controls',items:[
+    {id:uid(),text:'Star-delta timer setting verified',status:'ok',checked:false,note:''},
+    {id:uid(),text:'Contactor coil voltage correct',status:'ok',checked:false,note:''},
+    {id:uid(),text:'Overload relay set to FLC',status:'ok',checked:false,note:''},
+    {id:uid(),text:'Local/Remote selector functional',status:'ok',checked:false,note:''},
+    {id:uid(),text:'BMS feedback wiring done',status:'ok',checked:false,note:''},
+  ]},
+  {id:uid(),title:'Safety & General',items:[
+    {id:uid(),text:'Earthing connections tightened',status:'ok',checked:false,note:''},
+    {id:uid(),text:'Panel painting / powder coat OK',status:'ok',checked:false,note:''},
+    {id:uid(),text:'Cable ferrule numbering done',status:'ok',checked:false,note:''},
+    {id:uid(),text:'Terminal tightening done',status:'ok',checked:false,note:''},
+    {id:uid(),text:'Test report generated',status:'ok',checked:false,note:''},
+  ]},
+];
+
+function initChecklist(){if(!proj().checkSections||!proj().checkSections.length)proj().checkSections=JSON.parse(JSON.stringify(defaultChecklist));}
+function addCheckSection(){
+  initChecklist();
+  proj().checkSections.push({id:uid(),title:'New Section',items:[{id:uid(),text:'Check item 1',status:'ok',checked:false,note:''}]});
+  renderChecklist();
+}
+function toggleCheck(sid,iid){
+  initChecklist();
+  const s=proj().checkSections.find(x=>x.id===sid);
+  if(!s)return;
+  const item=s.items.find(x=>x.id===iid);
+  if(item)item.checked=!item.checked;
+  renderChecklist();
+}
+function updateCheckNote(sid,iid,val){
+  initChecklist();
+  const s=proj().checkSections.find(x=>x.id===sid);
+  if(!s)return;
+  const item=s.items.find(x=>x.id===iid);
+  if(item)item.note=val;
+}
+function addCheckItem(sid){
+  initChecklist();
+  const s=proj().checkSections.find(x=>x.id===sid);
+  if(s)s.items.push({id:uid(),text:'New check item',status:'ok',checked:false,note:''});
+  renderChecklist();
+}
+function renderChecklist(){
+  initChecklist();
+  const secs=proj().checkSections||[];
+  const total=secs.reduce((s,sec)=>s+sec.items.length,0);
+  const done=secs.reduce((s,sec)=>s+sec.items.filter(i=>i.checked).length,0);
+  const pct=total?Math.round(done/total*100):0;
+  document.getElementById('check-progress').style.width=pct+'%';
+  document.getElementById('check-pct').textContent=`${done}/${total} complete (${pct}%)`;
+  const container=document.getElementById('check-sections');
+  container.innerHTML='';
+  secs.forEach((s,si)=>{
+    const col=COLORS[si%COLORS.length];
+    const secDone=s.items.filter(i=>i.checked).length;
+    const div=document.createElement('div');div.className='check-section';
+    div.innerHTML=`
+      <div class="check-section-head" style="border-left:3px solid ${col}">
+        <span style="color:${col}">▶</span>
+        <span style="flex:1">${s.title}</span>
+        <span style="font-size:11px;color:var(--muted2)">${secDone}/${s.items.length}</span>
+      </div>
+      <div class="check-body">
+        ${s.items.map(item=>`
+          <div class="check-item">
+            <div class="check-box${item.checked?' checked':''}" onclick="toggleCheck('${s.id}','${item.id}')"></div>
+            <div style="flex:1">
+              <div class="check-text" style="${item.checked?'text-decoration:line-through;color:var(--muted2)':''}">${item.text}</div>
+              <div class="check-note"><input class="check-note-inp" placeholder="Add note..." value="${item.note||''}" oninput="updateCheckNote('${s.id}','${item.id}',this.value)"></div>
+            </div>
+          </div>`).join('')}
+        <button class="btn" style="margin-top:8px;font-size:11px;padding:4px 10px" onclick="addCheckItem('${s.id}')">＋ Add Item</button>
+      </div>`;
+    container.appendChild(div);
+  });
+}
+function exportChecklist(){
+  initChecklist();
+  const p=proj();
+  const secs=p.checkSections||[];
+  let txt=`SITE INSPECTION CHECKLIST\nProject: ${p.name}\nClient: ${p.client}\nDate: ${new Date().toLocaleDateString('en-IN')}\n\n`;
+  secs.forEach(s=>{
+    txt+=`\n── ${s.title} ──\n`;
+    s.items.forEach((item,i)=>{
+      txt+=`${i+1}. [${item.checked?'✓':' '}] ${item.text}`;
+      if(item.note)txt+=`\n   Note: ${item.note}`;
+      txt+='\n';
+    });
+  });
+  const blob=new Blob([txt],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`Checklist_${p.name.replace(/\s+/g,'_')}.txt`;
+  a.click();
+}
+
+// ══════════════════════════════════════════
+//  SAMPLE DATA
+// ══════════════════════════════════════════
+function loadSample(){
+  if(!currentProjId){
+    const p={id:uid(),name:'Main HVAC Panel (MCC-1)',client:'Bhawanipatna Hospital',enquiry:'IPCE-25-07-4078',sections:[],checkSections:[]};
+    projects.push(p);currentProjId=p.id;renderProjTabs();
+  }
+  proj().sections=[
+    {id:uid(),name:'ATS Section',panelQty:1,rows:[
+      {id:uid(),desc:'1250A FP ATS',make:'Socomec',model:'95154120SL',qty:1,rate:85000},
+    ]},
+    {id:uid(),name:'EB Incomer (1250A LSIG ACB)',panelQty:1,rows:[
+      {id:uid(),desc:'1250A FP 50kA MDO LSIG ACB',make:'ABB',model:'FA1',qty:1,rate:55000},
+      {id:uid(),desc:'Indicating Lamp R/Y/B 240V',make:'L&T',model:'EPL 230VAC',qty:3,rate:450},
+      {id:uid(),desc:'Multifunction Meter RS485 BMS',make:'Elmeasure',model:'LG6436',qty:1,rate:8500},
+      {id:uid(),desc:'1250/5A 15VA CL1 CT',make:'Powertrac',model:'Nylon',qty:3,rate:1200},
+      {id:uid(),desc:'Auto/Manual Selector Switch',make:'Salzer',model:'A/M',qty:1,rate:850},
+      {id:uid(),desc:'2 C/O Relay 2NO 2NC BMS',make:'Reputed',model:'230V AC',qty:2,rate:600},
+    ]},
+    {id:uid(),name:'Feeder - Chiller Compressor (800A)',panelQty:3,rows:[
+      {id:uid(),desc:'800A FP 36kA TM MCCB',make:'ABB',model:'1SDA100731R1',qty:1,rate:28000},
+      {id:uid(),desc:'RHE For MCCB XT6',make:'ABB',model:'1SDA104853R1',qty:1,rate:3200},
+      {id:uid(),desc:'Digital 3Ph Ameter 96x96mm',make:'Elmeasure',model:'SL-3A',qty:1,rate:2800},
+      {id:uid(),desc:'800/5A 15VA CL1 CT',make:'Powertrac',model:'Nylon',qty:3,rate:1400},
+    ]},
+    {id:uid(),name:'25HP S/D Starter - Condenser Pump',panelQty:3,rows:[
+      {id:uid(),desc:'25-32A TP MPCB MS116-32',make:'ABB',model:'1SAM250000R1015',qty:1,rate:4200},
+      {id:uid(),desc:'37A TP Contactor AC3',make:'ABB',model:'A40-30-01',qty:3,rate:3800},
+      {id:uid(),desc:'Star Delta Timer',make:'Selec/GIC',model:'',qty:1,rate:1200},
+      {id:uid(),desc:'Digital 3Ph Ameter 96x96mm',make:'Elmeasure',model:'SL-3A',qty:1,rate:2800},
+      {id:uid(),desc:'63/5A 5VA CL-1 CT',make:'Powertrac',model:'Tape Wound',qty:3,rate:900},
+    ]},
+  ];
+  renderBOM();
+}
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+document.getElementById('q-date').value=new Date().toISOString().split('T')[0];
+loadSample();
+calcCable();calcMCB();calcPower();
+buildQuot();
+</script>
+</body>
+</html>
